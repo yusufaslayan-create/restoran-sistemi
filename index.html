@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garson, Usta ve Kasa Sistemi</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: #f2f3f5; color: #1f2328; }
+    .app { max-width: 780px; margin: 0 auto; background: #fff; padding: 14px; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 12px 0; font-size: 19px; }
+    .top-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .top-tab { padding: 12px 6px; font-size: 14px; font-weight: bold; border: none; border-radius: 10px; background: #e4e6eb; color: #222; cursor: pointer; }
+    .top-tab.active { background: #b71c1c; color: #fff; }
+    .hidden { display: none; }
+    .panel { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .panel-title { font-weight: bold; font-size: 15px; margin-bottom: 10px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 11px; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; background: #fff; }
+    .cat-grid, .usta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .cat-btn, .usta-btn { padding: 12px 6px; font-size: 14px; font-weight: bold; border: 2px solid #b71c1c; border-radius: 10px; background: #fff; color: #b71c1c; cursor: pointer; }
+    .cat-btn.active, .usta-btn.active { background: #b71c1c; color: #fff; }
+    .item-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .item-name { font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+    .portion-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .portion-btn { padding: 9px 10px; font-size: 13px; font-weight: bold; border: 1px solid #1565c0; background: #e3f2fd; color: #0d47a1; border-radius: 8px; cursor: pointer; }
+    .sepet-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #ececec; font-size: 14px; }
+    .sepet-row:last-of-type { border-bottom: none; }
+    .mini-btn { padding: 4px 9px; font-size: 14px; font-weight: bold; border: none; border-radius: 6px; background: #d32f2f; color: #fff; cursor: pointer; }
+    .primary-btn { width: 100%; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 10px; background: #2e7d32; color: #fff; cursor: pointer; }
+    .secondary-btn { padding: 8px 12px; font-size: 13px; font-weight: bold; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #333; cursor: pointer; }
+    .order-card, .masa-kart { background: #fff; border: 1px solid #d1d5db; border-left: 5px solid #b71c1c; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .ready-btn, .pay-btn { padding: 8px 12px; font-size: 13px; font-weight: bold; border: none; border-radius: 8px; background: #1565c0; color: #fff; cursor: pointer; margin-top: 8px; }
+    .pay-btn { background: #2e7d32; width: 100%; }
+    .masa-tutar { font-size: 15px; font-weight: bold; color: #1b5e20; margin-top: 6px; }
+    .muted { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Garson, Usta ve Kasa Sistemi</h1>
+
+    <div class="top-tabs">
+      <button id="tabGarson" class="top-tab active" type="button" onclick="sekmeAc('garson')">Garson</button>
+      <button id="tabUsta" class="top-tab" type="button" onclick="sekmeAc('usta')">Usta Ekranı</button>
+      <button id="tabKasa" class="top-tab" type="button" onclick="sekmeAc('kasa')">Kasa</button>
+    </div>
+
+    <div id="viewGarson">
+      <div class="panel">
+        <div class="panel-title">1. Garson İsmi ve Masa Numarası</div>
+        <input type="text" id="garsonAdInput" placeholder="Garson adı (örn: Yusuf)" />
+        <select id="masaNoSelect">
+          <option value="">-- Masa seçin (1 - 10) --</option>
+          <option value="1">Masa 1</option><option value="2">Masa 2</option><option value="3">Masa 3</option>
+          <option value="4">Masa 4</option><option value="5">Masa 5</option><option value="6">Masa 6</option>
+          <option value="7">Masa 7</option><option value="8">Masa 8</option><option value="9">Masa 9</option>
+          <option value="10">Masa 10</option>
+        </select>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">2. Bölüm Seç ve Ürün Ekle</div>
+        <div class="cat-grid">
+          <button id="cat-firin" class="cat-btn active" type="button" onclick="kategoriSec('firin')">Fırın</button>
+          <button id="cat-izgara" class="cat-btn" type="button" onclick="kategoriSec('izgara')">Izgara</button>
+          <button id="cat-sulu" class="cat-btn" type="button" onclick="kategoriSec('sulu')">Sulu Yemek</button>
+        </div>
+        <div id="menuListe"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">3. Adisyon / Sepet</div>
+        <div id="sepetListe"><span class="muted">Henüz ürün seçilmedi.</span></div>
+        <div style="margin-top:10px; font-weight:bold;">Toplam: <span id="sepetTutar">0</span> TL</div>
+        <button class="secondary-btn" style="margin-top:8px;" type="button" onclick="sepetTemizle()">Sepeti Temizle</button>
+      </div>
+
+      <button class="primary-btn" type="button" onclick="siparisGonder()">SİPARİŞİ USTAYA VE KASAYA GÖNDER</button>
+    </div>
+
+    <div id="viewUsta" class="hidden">
+      <div class="panel">
+        <div class="panel-title">Usta Bölümü Seç</div>
+        <div class="usta-grid">
+          <button id="usta-firin" class="usta-btn active" type="button" onclick="ustaBolumSec('firin')">Fırıncı</button>
+          <button id="usta-izgara" class="usta-btn" type="button" onclick="ustaBolumSec('izgara')">Izgaracı</button>
+          <button id="usta-sulu" class="usta-btn" type="button" onclick="ustaBolumSec('sulu')">Sulu Yemek</button>
+        </div>
+        <div id="ustaSiparisListesi"></div>
+      </div>
+    </div>
+
+    <div id="viewKasa" class="hidden">
+      <div id="kasaGirisPanel" class="panel">
+        <div class="panel-title">Kasa Girişi (PIN: 1234)</div>
+        <input type="password" id="kasaPinInput" placeholder="Kasa PIN kodunu girin (1234)" />
+        <button class="primary-btn" type="button" onclick="kasaGirisYap()">Kasayı Aç</button>
+      </div>
+
+      <div id="kasaPanel" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>Kasa — Masa 1 - 10 Hesapları</strong>
+          <button class="secondary-btn" type="button" onclick="kasayiKilitle()">Kilitle</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Masa Hesabı Sorgula</div>
+          <select id="sorguMasaSec" onchange="sorguDetayGuncelle()">
+            <option value="">-- Masa seçin --</option>
+            <option value="1">Masa 1</option><option value="2">Masa 2</option><option value="3">Masa 3</option>
+            <option value="4">Masa 4</option><option value="5">Masa 5</option><option value="6">Masa 6</option>
+            <option value="7">Masa 7</option><option value="8">Masa 8</option><option value="9">Masa 9</option>
+            <option value="10">Masa 10</option>
+          </select>
+          <div id="sorguMasaDetay" class="muted">Bir masa seçtiğinizde ürünleri ve toplam tutarı görürsünüz.</div>
+        </div>
+
+        <div id="masalarGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KASA_PIN = "1234";
+    const MENU = {
+      firin: [
+        { ad: "Pide", secenekler: [{ etiket: "1 Porsiyon", fiyat: 220 }, { etiket: "1,5 Porsiyon", fiyat: 320 }] },
+        { ad: "Lahmacun", secenekler: [{ etiket: "1 Porsiyon (Acılı)", fiyat: 130 }, { etiket: "1 Porsiyon (Acısız)", fiyat: 130 }, { etiket: "1,5 Porsiyon (Acılı)", fiyat: 190 }, { etiket: "1,5 Porsiyon (Acısız)", fiyat: 190 }] }
+      ],
+      izgara: [
+        { ad: "Köfte", secenekler: [{ etiket: "1 Porsiyon", fiyat: 280 }, { etiket: "1,5 Porsiyon", fiyat: 400 }] },
+        { ad: "Çöp Şiş", secenekler: [{ etiket: "1 Porsiyon", fiyat: 310 }, { etiket: "1,5 Porsiyon", fiyat: 440 }] },
+        { ad: "Pirzola", secenekler: [{ etiket: "1 Porsiyon", fiyat: 420 }, { etiket: "1,5 Porsiyon", fiyat: 600 }] }
+      ],
+      sulu: [
+        { ad: "Orman Kebabı", secenekler: [{ etiket: "1 Porsiyon", fiyat: 270 }, { etiket: "1,5 Porsiyon", fiyat: 390 }] },
+        { ad: "Güveç", secenekler: [{ etiket: "1 Porsiyon", fiyat: 290 }, { etiket: "1,5 Porsiyon", fiyat: 410 }] }
+      ]
+    };
+    const BOLUM_ADLARI = { firin: "Fırın", izgara: "Izgara", sulu: "Sulu Yemek" };
+
+    let aktifKategori = "firin";
+    let aktifUstaBolum = "firin";
+    let sepet = [];
+    let kasaAcik = false;
+    let hafizaKayitlar = [];
+
+    function kayitlariAl() {
+      try { return JSON.parse(localStorage.getItem("restoranSiparisKayitV5") || "null") || hafizaKayitlar; }
+      catch (e) { return hafizaKayitlar; }
+    }
+    function kayitlariYaz(veri) {
+      hafizaKayitlar = veri;
+      try { localStorage.setItem("restoranSiparisKayitV5", JSON.stringify(veri)); } catch (e) {}
+    }
+
+    function sekmeAc(sekme) {
+      document.getElementById("viewGarson").classList.toggle("hidden", sekme !== "garson");
+      document.getElementById("viewUsta").classList.toggle("hidden", sekme !== "usta");
+      document.getElementById("viewKasa").classList.toggle("hidden", sekme !== "kasa");
+      document.getElementById("tabGarson").classList.toggle("active", sekme === "garson");
+      document.getElementById("tabUsta").classList.toggle("active", sekme === "usta");
+      document.getElementById("tabKasa").classList.toggle("active", sekme === "kasa");
+      if (sekme === "usta") ustaEkraniCiz();
+      if (sekme === "kasa" && kasaAcik) kasaPaneliniCiz();
+    }
+
+    function kategoriSec(kat) {
+      aktifKategori = kat;
+      ["firin", "izgara", "sulu"].forEach(function(k) {
+        document.getElementById("cat-" + k).classList.toggle("active", k === kat);
+      });
+      menuCiz();
+    }
+
+    function menuCiz() {
+      const container = document.getElementById("menuListe");
+      container.innerHTML = "";
+      (MENU[aktifKategori] || []).forEach(function(urun) {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = '<div class="item-name">' + urun.ad + '</div>';
+        const actions = document.createElement("div");
+        actions.className = "portion-actions";
+        urun.secenekler.forEach(function(sec) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "portion-btn";
+          btn.textContent = sec.etiket + " — " + sec.fiyat + " TL";
+          btn.onclick = function() { sepeteEkle(aktifKategori, urun.ad, sec.etiket, sec.fiyat); };
+          actions.appendChild(btn);
+        });
+        card.appendChild(actions);
+        container.appendChild(card);
+      });
+    }
+
+    function sepeteEkle(bolum, ad, porsiyon, fiyat) {
+      const key = bolum + "__" + ad + "__" + porsiyon;
+      const mevcut = sepet.find(function(x) { return x.anahtar === key; });
+      if (mevcut) mevcut.adet += 1;
+      else sepet.push({ anahtar: key, bolum: bolum, ad: ad, porsiyon: porsiyon, fiyat: fiyat, adet: 1 });
+      sepetCiz();
+    }
+    function sepetAzalt(idx) {
+      if (sepet[idx].adet > 1) sepet[idx].adet -= 1;
+      else sepet.splice(idx, 1);
+      sepetCiz();
+    }
+    function sepetSil(idx) { sepet.splice(idx, 1); sepetCiz(); }
+    function sepetTemizle() { sepet = []; sepetCiz(); }
+
+    function sepetCiz() {
+      const kutu = document.getElementById("sepetListe");
+      const tutarEl = document.getElementById("sepetTutar");
+      kutu.innerHTML = "";
+      if (sepet.length === 0) {
+        kutu.innerHTML = '<span class="muted">Henüz ürün seçilmedi.</span>';
+        tutarEl.textContent = "0";
+        return;
+      }
+      let toplam = 0;
+      sepet.forEach(function(item, idx) {
+        const satirTutar = item.fiyat * item.adet;
+        toplam += satirTutar;
+        const row = document.createElement("div");
+        row.className = "sepet-row";
+        row.innerHTML =
+          "<div><strong>" + item.adet + "x</strong> " + item.ad + " (" + item.porsiyon + ") — <strong>" + satirTutar + " TL</strong></div>" +
+          "<div style='display:flex; gap:5px;'><button type='button' class='mini-btn' onclick='sepetAzalt(" + idx + ")'>-</button><button type='button' class='mini-btn' onclick='sepetSil(" + idx + ")'>×</button></div>";
+        kutu.appendChild(row);
+      });
+      tutarEl.textContent = String(toplam);
+    }
+
+    function siparisGonder() {
+      const garsonAd = document.getElementById("garsonAdInput").value.trim();
+      const masaNo = document.getElementById("masaNoSelect").value;
+      if (!garsonAd) { alert("Lütfen garson ismini yazın."); return; }
+      if (!masaNo) { alert("Lütfen masa numarasını seçin."); return; }
+      if (sepet.length === 0) { alert("Lütfen en az bir ürün seçin."); return; }
+
+      const kayitlar = kayitlariAl();
+      const saat = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const toplam = sepet.reduce(function(acc, item) { return acc + item.fiyat * item.adet; }, 0);
+
+      sepet.forEach(function(kalem, i) {
+        kayitlar.push({
+          id: Date.now() + i, garsonAd: garsonAd, masaNo: Number(masaNo), bolum: kalem.bolum,
+          ad: kalem.ad, porsiyon: kalem.porsiyon, fiyat: kalem.fiyat, adet: kalem.adet,
+          toplamTutar: kalem.fiyat * kalem.adet, ustaHazir: false, odendi: false, saat: saat
+        });
+      });
+
+      kayitlariYaz(kayitlar);
+      sepet = [];
+      sepetCiz();
+      alert("Masa " + masaNo + " siparişi ustaya ve kasaya gönderildi (" + toplam + " TL).");
+    }
+
+    function ustaBolumSec(bolum) {
+      aktifUstaBolum = bolum;
+      ["firin", "izgara", "sulu"].forEach(function(b) {
+        document.getElementById("usta-" + b).classList.toggle("active", b === bolum);
+      });
+      ustaEkraniCiz();
+    }
+
+    function siparisHazirYap(id) {
+      const guncel = kayitlariAl().map(function(item) {
+        return item.id === id ? Object.assign({}, item, { ustaHazir: true }) : item;
+      });
+      kayitlariYaz(guncel);
+      ustaEkraniCiz();
+    }
+
+    function ustaEkraniCiz() {
+      const listeDiv = document.getElementById("ustaSiparisListesi");
+      listeDiv.innerHTML = "";
+      const bekleyenler = kayitlariAl().filter(function(k) {
+        return !k.odendi && !k.ustaHazir && k.bolum === aktifUstaBolum;
+      });
+      if (bekleyenler.length === 0) {
+        listeDiv.innerHTML = '<p class="muted">' + BOLUM_ADLARI[aktifUstaBolum] + ' bölümünde bekleyen sipariş yok.</p>';
+        return;
+      }
+      bekleyenler.forEach(function(sip) {
+        const card = document.createElement("div");
+        card.className = "order-card";
+        card.innerHTML =
+          "<div><strong>Masa " + sip.masaNo + "</strong> · Garson: <strong>" + sip.garsonAd + "</strong> (" + sip.saat + ")</div>" +
+          "<div style='margin-top:6px; font-size:15px;'><strong>" + sip.adet + "x</strong> " + sip.ad + " (" + sip.porsiyon + ")</div>" +
+          "<button type='button' class='ready-btn' onclick='siparisHazirYap(" + sip.id + ")'>Sipariş Hazır</button>";
+        listeDiv.appendChild(card);
+      });
+    }
+
+    function kasaGirisYap() {
+      if (document.getElementById("kasaPinInput").value.trim() !== KASA_PIN) {
+        alert("Kasa PIN kodu hatalı (1234).");
+        return;
+      }
+      kasaAcik = true;
+      document.getElementById("kasaPinInput").value = "";
+      document.getElementById("kasaGirisPanel").classList.add("hidden");
+      document.getElementById("kasaPanel").classList.remove("hidden");
+      kasaPaneliniCiz();
+    }
+
+    function kasayiKilitle() {
+      kasaAcik = false;
+      document.getElementById("kasaPanel").classList.add("hidden");
+      document.getElementById("kasaGirisPanel").classList.remove("hidden");
+    }
+
+    function masaKalemOzeti(masaNumarasi) {
+      const acik = kayitlariAl().filter(function(k) {
+        return !k.odendi && Number(k.masaNo) === Number(masaNumarasi);
+      });
+      const birlesik = {};
+      let toplam = 0;
+      const garsonlar = [];
+      acik.forEach(function(sip) {
+        toplam += sip.toplamTutar;
+        if (garsonlar.indexOf(sip.garsonAd) === -1) garsonlar.push(sip.garsonAd);
+        const key = sip.ad + " (" + sip.porsiyon + ") — " + sip.fiyat + " TL";
+        birlesik[key] = (birlesik[key] || 0) + sip.adet;
+      });
+      return {
+        toplam: toplam,
+        garsonlar: garsonlar,
+        kalemler: Object.keys(birlesik).map(function(etiket) { return { etiket: etiket, adet: birlesik[etiket] }; })
+      };
+    }
+
+    function sorguDetayGuncelle() {
+      const secili = document.getElementById("sorguMasaSec").value;
+      const kutu = document.getElementById("sorguMasaDetay");
+      if (!secili) { kutu.innerHTML = '<span class="muted">Bir masa seçtiğinizde ürünleri ve toplam tutarı görürsünüz.</span>'; return; }
+      const ozet = masaKalemOzeti(secili);
+      if (ozet.kalemler.length === 0) { kutu.innerHTML = "<strong>Masa " + secili + "</strong> — Şu an açık hesap yok (0 TL)."; return; }
+      const satirlar = ozet.kalemler.map(function(item) { return "<li><strong>" + item.adet + "x</strong> " + item.etiket + "</li>"; }).join("");
+      kutu.innerHTML = "<div><strong>Masa " + secili + "</strong> · Garson: <strong>" + ozet.garsonlar.join(", ") + "</strong></div><ul style='margin:6px 0; padding-left:18px;'>" + satirlar + "</ul><div class='masa-tutar'>Toplam Hesap: " + ozet.toplam + " TL</div>";
+    }
+
+    function masaHesabiKapat(masaNumarasi) {
+      const guncel = kayitlariAl().map(function(k) {
+        return !k.odendi && Number(k.masaNo) === Number(masaNumarasi) ? Object.assign({}, k, { odendi: true }) : k;
+      });
+      kayitlariYaz(guncel);
+      kasaPaneliniCiz();
+    }
+
+    function kasaPaneliniCiz() {
+      if (!kasaAcik) return;
+      const grid = document.getElementById("masalarGrid");
+      grid.innerHTML = "";
+      for (let m = 1; m <= 10; m++) {
+        const ozet = masaKalemOzeti(m);
+        const kart = document.createElement("div");
+        kart.className = "masa-kart";
+        if (ozet.kalemler.length === 0) {
+          kart.innerHTML = "<div><strong>Masa " + m + "</strong> <span class='muted'>— Açık sipariş yok</span></div>";
+        } else {
+          const maddeler = ozet.kalemler.map(function(k) { return "<li><strong>" + k.adet + "x</strong> " + k.etiket + "</li>"; }).join("");
+          kart.innerHTML =
+            "<div><strong>Masa " + m + "</strong> · Garson: <strong>" + ozet.garsonlar.join(", ") + "</strong></div>" +
+            "<ul style='margin:6px 0; padding-left:18px; font-size:13px;'>" + maddeler + "</ul>" +
+            "<div class='masa-tutar'>Toplam: " + ozet.toplam + " TL</div>" +
+            "<button type='button' class='pay-btn' onclick='masaHesabiKapat(" + m + ")'>Masa " + m + " Hesabını Kapat</button>";
+        }
+        grid.appendChild(kart);
+      }
+      sorguDetayGuncelle();
+    }
+
+    menuCiz();
+    sepetCiz();
+  </script>
+</body>
+</html>
